@@ -558,8 +558,22 @@ document.addEventListener('click', async e => {
     const inText = sa && body.contains(sa) && !(sa.nodeType === 1 ? sa : sa.parentNode).closest('.ilist');
     if (tool === 'list') {
       // put a new list right under the line the cursor is on
+      // if you are already in a list, or right under one, keep adding to that list (no new gap)
+      const ae = document.activeElement;
+      let near = ae && ae.closest && ae.closest('.ilist') || (sa && body.contains(sa) && (sa.nodeType === 1 ? sa : sa.parentNode).closest('.ilist'));
       let n = inText ? sa : null;
       while (n && n.parentNode !== body) n = n.parentNode;
+      if (!near) {
+        const blank = el => el && el.nodeType === 1 && el.tagName === 'DIV' && !el.dataset.list && !el.classList.contains('ilist') && !el.textContent.trim();
+        let prev = n ? (blank(n) ? n.previousSibling : null) : body.lastChild;
+        while (prev && blank(prev)) prev = prev.previousSibling;
+        if (prev && prev.nodeType === 1 && prev.classList.contains('ilist')) near = prev;
+      }
+      if (near) {
+        const a = near.querySelector('input');
+        if (a) { a.focus(); a.scrollIntoView({ block: 'center' }); }
+        return;
+      }
       const L = 'L' + uid(), mark = document.createElement('div');
       mark.dataset.list = L;
       if (n && n.nodeType === 1 && n.tagName === 'DIV' && !n.textContent.trim()) n.replaceWith(mark);
@@ -596,6 +610,33 @@ document.addEventListener('submit', e => {
 document.addEventListener('keydown', e => {
   const f = e.key === 'Enter' && e.target.closest && e.target.closest('[data-addline]');
   if (f) { e.preventDefault(); e.stopPropagation(); addLine(f); }
+}, true);
+// Backspace in an empty "Add a line" box: bring the last line back up to edit or erase it.
+// Lines that have things inside (writing, photos, links, lines) are kept safe.
+document.addEventListener('keydown', e => {
+  if (e.key !== 'Backspace') return;
+  const f = e.target.closest && e.target.closest('[data-addline]'); if (!f) return;
+  const inp = f.querySelector('input'); if (inp.value !== '') return;
+  const p = N(route().id), L = f.dataset.addline; if (!p) return;
+  e.preventDefault();
+  const items = p.children.map(N).filter(k => k && k.list === L);
+  const last = items[items.length - 1];
+  if (last) {
+    if (last.html || last.children.length || last.photos.length || last.links.length) { toast('This line has notes inside. Press and hold it to delete.'); return; }
+    removeNode(last.id); save();
+    const btn = f.parentNode.querySelector(`[data-lp="node:${last.id}"]`); if (btn) btn.remove();
+    inp.value = last.title || '';
+    return;
+  }
+  // empty list: remove it and go back to the writing above
+  const box = f.closest('.ilist'), body = document.getElementById('body');
+  const idx = Array.prototype.indexOf.call(body.childNodes, box) - 1;
+  p.html = (p.html || '').replace(`<div data-list="${L}"></div>`, ''); save(); render();
+  const b2 = document.getElementById('body'), prev = idx >= 0 ? b2.childNodes[Math.min(idx, b2.childNodes.length - 1)] : null;
+  b2.focus();
+  const rg = document.createRange(); rg.selectNodeContents(prev || b2); rg.collapse(!prev);
+  if (prev) rg.collapse(false);
+  const s = document.getSelection(); s.removeAllRanges(); s.addRange(rg);
 }, true);
 document.addEventListener('focusout', e => {
   const t = e.target.closest && e.target.closest('[data-title]'); if (!t) return;
