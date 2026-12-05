@@ -64,9 +64,14 @@ h1[contenteditable]:empty:before{content:attr(data-ph);color:var(--faint)}
 .body div{min-height:1.6em}
 .pagebg{background:#fff}
 .sub{font-family:var(--mono);font-size:11px;letter-spacing:.08em;color:var(--muted);margin:6px 0 8px}
-.tools{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 18px);display:flex;gap:2px;padding:4px;background:var(--ink);border-radius:14px;box-shadow:0 8px 28px rgba(0,0,0,.18);z-index:5}
-.tools button{width:52px;height:42px;border:none;border-radius:10px;background:transparent;color:#fff;display:flex;align-items:center;justify-content:center}
-.tools button:active{background:#2a2a2e}
+.tools{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 18px);display:flex;gap:2px;padding:4px;background:#E9E2D3;border:1px solid #DDD4C2;border-radius:14px;box-shadow:0 6px 20px rgba(60,48,20,.12);z-index:5}
+.tools button{width:52px;height:42px;border:none;border-radius:10px;background:transparent;color:#2A2620;display:flex;align-items:center;justify-content:center}
+.tools button:active{background:#DCD3BF}
+.body .ilist{margin:10px 0;padding:4px 0;font-size:15px;line-height:normal;color:var(--ink);-webkit-user-select:none;user-select:none}
+.body .ilist input{-webkit-user-select:text;user-select:text}
+.dlg > .btn{flex:none;width:100%}
+.btn.red{color:var(--red)}
+.btn.ghost{border-color:transparent;color:var(--muted)}
 .search{flex:1;height:44px;border-radius:12px;background:#fff;border:1px solid var(--ink);display:flex;align-items:center;gap:10px;padding:0 14px}
 .search input{flex:1;border:none;outline:none;background:transparent;font-size:16px;min-width:0}
 .res{display:flex;flex-direction:column;gap:3px;padding:12px 16px;border:none;border-bottom:1px solid var(--line2);background:none;width:100%;text-align:left}
@@ -128,6 +133,7 @@ const I = {
   photo:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="m21 15-5-5L5 21"/></svg>',
   link:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg>',
   heading:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 4v16M18 4v16M6 12h12"/></svg>',
+  list:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r=".9" fill="currentColor"/><circle cx="4.5" cy="12" r=".9" fill="currentColor"/><circle cx="4.5" cy="18" r=".9" fill="currentColor"/></svg>',
   page:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9Z"/><path d="M14 3v6h6"/></svg>',
   close:'<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>',
   out:'<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#6B6B70" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M8 7h9v9"/></svg>'
@@ -184,16 +190,31 @@ function removeNode(id) {
 }
 
 /* ---------- pop-ups ---------- */
-function dialog({ title, text, field, colors, ok = 'OK', danger = false }) {
+function menu(title, items) {
   return new Promise(resolve => {
-    let color = colors ? colors[0] : null;
+    const wrap = document.createElement('div');
+    wrap.className = 'scrim';
+    wrap.innerHTML = `<div class="dlg" role="dialog" aria-label="${esc(title)}"><h2>${esc(title)}</h2>
+      ${items.map(it => `<button type="button" class="btn${it.danger ? ' red' : ''}" data-v="${it.v}">${esc(it.label)}</button>`).join('')}
+      <button type="button" class="btn ghost" data-v="">Cancel</button></div>`;
+    document.body.appendChild(wrap);
+    wrap.addEventListener('click', e => {
+      const b = e.target.closest('[data-v]');
+      if (e.target === wrap || b) { wrap.remove(); resolve(b ? b.dataset.v : ''); }
+    });
+  });
+}
+function dialog({ title, text, field, colors, color: startColor, ok = 'OK', danger = false }) {
+  return new Promise(resolve => {
+    if (colors && !colors.includes(startColor)) startColor = colors[0];
+    let color = colors ? startColor : null;
     const wrap = document.createElement('div');
     wrap.className = 'scrim';
     wrap.innerHTML = `<form class="dlg" role="dialog" aria-label="${esc(title)}">
       <h2>${esc(title)}</h2>${text ? `<p>${esc(text)}</p>` : ''}
       ${field ? `<div><label class="lbl" for="dlgf">${esc(field.label)}</label><input class="field" id="dlgf" type="text"${field.type === 'url' ? ' inputmode="url" autocapitalize="off"' : ''} value="${esc(field.value || '')}" placeholder="${esc(field.ph || '')}" autocomplete="off"></div>` : ''}
       ${field && field.label2 ? `<div><label class="lbl" for="dlgf2">${esc(field.label2)}</label><input class="field" id="dlgf2" type="text" placeholder="${esc(field.ph2 || '')}" autocomplete="off"></div>` : ''}
-      ${colors ? `<div><span class="lbl">COLOUR</span><div class="swatches">${colors.map((c, i) => `<button type="button" class="sw${i ? '' : ' on'}" data-c="${c}" style="background:${c}" aria-label="Colour ${i + 1}"></button>`).join('')}</div></div>` : ''}
+      ${colors ? `<div><span class="lbl">COLOUR</span><div class="swatches">${colors.map((c, i) => `<button type="button" class="sw${c === color ? ' on' : ''}" data-c="${c}" style="background:${c}" aria-label="Colour ${i + 1}"></button>`).join('')}</div></div>` : ''}
       <div class="btns"><button type="button" class="btn" data-x>Cancel</button><button class="btn ${danger ? 'danger' : 'dark'}">${esc(ok)}</button></div>
     </form>`;
     document.body.appendChild(wrap);
@@ -236,7 +257,24 @@ async function onLongPress(key) {
   const [kind, id, sub] = key.split(':');
   if (kind === 'node') {
     const n = N(id); if (!n) return;
+    if (n.kind === 'folder') {
+      const ch = await menu(n.title || 'Untitled', [{ label: 'Edit name and colour', v: 'edit' }, { label: 'Delete', v: 'del', danger: true }]);
+      if (ch === 'edit') {
+        const r = await dialog({ title: 'Edit folder', field: { label: 'NAME', value: n.title }, colors: COLORS, color: n.color, ok: 'Save' });
+        if (r) { n.title = r.value; n.color = r.color; save(); render(); }
+        return;
+      }
+      if (ch !== 'del') return;
+    }
     if (await confirmDelete(n.title || 'Untitled')) { removeNode(id); save(); render(); }
+  } else if (kind === 'list') {
+    const p = N(id); if (!p) return;
+    const items = p.children.filter(c => N(c) && N(c).list === sub);
+    if (await dialog({ title: 'Delete this list?', text: (items.length ? 'All its lines will be deleted too. ' : '') + "You can't get it back.", ok: 'Delete', danger: true })) {
+      items.forEach(removeNode);
+      p.html = (p.html || '').replace(`<div data-list="${sub}"></div>`, '');
+      save(); render();
+    }
   } else if (kind === 'photo') {
     if (await confirmDelete('this photo', ' ')) {
       const n = N(id); n.photos = n.photos.filter(p => p !== sub);
@@ -299,8 +337,27 @@ function renderFolder(f) {
     : `<div class="empty">No pages yet. Tap + to add one.</div>`}`;
 }
 
+// Lists live inside the writing as markers: <div data-list="L..."></div>.
+// Each line of a list is a page with .list = that marker's id.
+const LIST_RE = /<div data-list="([\w-]+)"><\/div>/g;
+function fixLists(p) {
+  const have = new Set([...(p.html || '').matchAll(LIST_RE)].map(m => m[1]));
+  let changed = false;
+  p.children.map(N).filter(Boolean).forEach(k => {
+    if (!k.list) { k.list = 'L0'; changed = true; }
+    if (!have.has(k.list)) { have.add(k.list); p.html = (p.html || '') + `<div data-list="${k.list}"></div>`; changed = true; }
+  });
+  if (/<div data-list="[\w-]+"><\/div>$/.test(p.html || '')) { p.html += '<div><br></div>'; changed = true; }
+  if (changed) save();
+}
+function listHTML(p, L) {
+  const kids = p.children.map(N).filter(k => k && k.list === L);
+  return `<div class="ilist card" contenteditable="false" data-list="${L}">${kids.map(k => `
+      <button class="bul lp" data-lp="node:${k.id}" data-open="p/${k.id}"><span class="dot"></span><span class="t">${esc(k.title || 'Untitled')}</span>${(k.children.length || k.html || k.photos.length || k.links.length) ? `<span class="more">›</span>` : ''}</button>`).join('')}
+      <form class="addline" data-addline="${L}" data-lp="list:${p.id}:${L}"><span class="dot"></span><input placeholder="Add a line" aria-label="Add a line" enterkeyhint="done"></form></div>`;
+}
 function renderPage(p) {
-  const kids = p.children.map(N).filter(Boolean);
+  fixLists(p);
   const parent = p.parent ? N(p.parent) : null;
   app.innerHTML = `
     <button class="back" data-act="up">${I.back}${esc(parent ? parent.title || 'Untitled' : 'Notebook')}</button>
@@ -309,16 +366,12 @@ function renderPage(p) {
       ${p.photos.length ? `<button class="chip" data-sheet="photos">${small(I.photo)}${p.photos.length} photo${p.photos.length === 1 ? '' : 's'}</button>` : ''}
       ${p.links.length ? `<button class="chip" data-sheet="links">${small(I.link)}${p.links.length} link${p.links.length === 1 ? '' : 's'}</button>` : ''}
     </div>` : ''}
-    <div class="body" id="body" contenteditable="true" data-ph="Write here...">${p.html || ''}</div>
-    ${kids.length ? `<div class="card list">${kids.map(k => `
-      <button class="bul lp" data-lp="node:${k.id}" data-open="p/${k.id}"><span class="dot"></span><span class="t">${esc(k.title || 'Untitled')}</span>${(k.children.length || k.html || k.photos.length || k.links.length) ? `<span class="more">›</span>` : ''}</button>`).join('')}
-      <form class="addline" data-addline><span class="dot"></span><input id="addline" placeholder="Add a line" aria-label="Add a line" enterkeyhint="done"></form></div>`
-    : `<form class="addline card" data-addline style="padding:0 16px"><span class="dot"></span><input id="addline" placeholder="Add a list (one line at a time)" aria-label="Add a line" enterkeyhint="done"></form>`}
+    <div class="body" id="body" contenteditable="true" data-ph="Write here...">${(p.html || '').replace(LIST_RE, (m, L) => listHTML(p, L))}</div>
     <div class="tools">
       <button data-tool="photo" aria-label="Add photo">${I.photo}</button>
       <button data-tool="link" aria-label="Add link">${I.link}</button>
       <button data-tool="heading" aria-label="Heading">${I.heading}</button>
-      <button data-tool="page" aria-label="Add a page inside">${I.page}</button>
+      <button data-tool="list" aria-label="Add a list">${I.list}</button>
     </div>`;
   const body = document.getElementById('body');
   body.addEventListener('input', () => { p.html = cleanHTML(body); save(); });
@@ -332,7 +385,9 @@ function cleanHTML(el) {
       if (c.nodeType === 3) out += esc(c.textContent);
       else if (c.nodeType === 1) {
         const t = c.tagName;
-        if (t === 'BR') out += '<br>';
+        if (c.dataset && c.dataset.list) out += `<div data-list="${esc(c.dataset.list)}"></div>`;
+        else if (t === 'FORM' || t === 'BUTTON' || t === 'INPUT') {}
+        else if (t === 'BR') out += '<br>';
         else if (/^H[1-6]$/.test(t)) out += '<h2>' + walk(c) + '</h2>';
         else if (t === 'DIV' || t === 'P' || t === 'LI') out += '<div>' + walk(c) + '</div>';
         else out += walk(c);
@@ -439,13 +494,13 @@ function shrink(file) {
   });
 }
 async function addLink(id) {
-  const r = await dialog({ title: 'Add a link', field: { label: 'LINK', type: 'url', ph: 'Paste the link here', label2: 'NAME (OPTIONAL)', ph2: 'e.g. Lava cake video' }, ok: 'Add' });
+  const r = await dialog({ title: 'Add a link', field: { label: 'LINK', type: 'url', ph: 'Paste the link here', label2: 'NAME (OPTIONAL)' }, ok: 'Add' });
   if (!r) return;
   let url = r.value; if (!/^https?:\/\//i.test(url)) url = 'https://' + url;
   const n = N(id); n.links.push({ id: uid(), url, title: r.value2 || '' }); save(); render(); openSheet(id, 'links');
 }
-function addChild(parentId, title) {
-  const p = N(parentId); const k = newNode('page', title, parentId); p.children.push(k.id); save();
+function addChild(parentId, title, list) {
+  const p = N(parentId); const k = newNode('page', title, parentId, list ? { list } : null); p.children.push(k.id); save();
 }
 
 /* ---------- taps ---------- */
@@ -459,12 +514,12 @@ document.addEventListener('click', async e => {
   if (act === 'home') return go('');
   if (act === 'up') return goBack(cur);
   if (act === 'newfolder') {
-    const res = await dialog({ title: 'New folder', field: { label: 'NAME', ph: 'e.g. Travel' }, colors: COLORS, ok: 'Create' });
+    const res = await dialog({ title: 'New folder', field: { label: 'NAME', }, colors: COLORS, ok: 'Create' });
     if (res) { const f = newNode('folder', res.value, null, { color: res.color }); S.root.push(f.id); save(); render(); }
     return;
   }
   if (act === 'newpage' && cur) {
-    const res = await dialog({ title: 'New page', field: { label: 'NAME', ph: 'e.g. Desserts' }, ok: 'Create' });
+    const res = await dialog({ title: 'New page', field: { label: 'NAME', }, ok: 'Create' });
     if (res) { addChild(cur.id, res.value); render(); }
     return;
   }
@@ -473,10 +528,25 @@ document.addEventListener('click', async e => {
   if (tool && cur) {
     if (tool === 'photo') return addPhotos(cur.id);
     if (tool === 'link') return addLink(cur.id);
-    if (tool === 'page') { const a = document.getElementById('addline'); a.scrollIntoView({ block: 'center' }); return a.focus(); }
+    const body = document.getElementById('body');
+    const sa = document.getSelection().anchorNode;
+    const inText = sa && body.contains(sa) && !(sa.nodeType === 1 ? sa : sa.parentNode).closest('.ilist');
+    if (tool === 'list') {
+      // put a new list right under the line the cursor is on
+      let n = inText ? sa : null;
+      while (n && n.parentNode !== body) n = n.parentNode;
+      const L = 'L' + uid(), mark = document.createElement('div');
+      mark.dataset.list = L;
+      if (n && n.nodeType === 1 && n.tagName === 'DIV' && !n.textContent.trim()) n.replaceWith(mark);
+      else if (n) n.after(mark); else body.appendChild(mark);
+      if (!mark.nextSibling) { const d = document.createElement('div'); d.innerHTML = '<br>'; mark.after(d); }
+      cur.html = cleanHTML(body); save(); render();
+      const a = document.querySelector(`[data-addline="${L}"] input`);
+      if (a) { a.focus(); a.scrollIntoView({ block: 'center' }); }
+      return;
+    }
     if (tool === 'heading') {
-      const body = document.getElementById('body');
-      if (!body.contains(document.getSelection().anchorNode)) {
+      if (!inText) {
         body.focus(); const rg = document.createRange(); rg.selectNodeContents(body); rg.collapse(false);
         const s = document.getSelection(); s.removeAllRanges(); s.addRange(rg);
       }
@@ -488,14 +558,20 @@ document.addEventListener('click', async e => {
 });
 // keep the text cursor where it is when tapping the tool bar
 document.addEventListener('pointerdown', e => { if (e.target.closest('.tools')) e.preventDefault(); });
+function addLine(f) {
+  const inp = f.querySelector('input'), v = inp.value.trim(), cur = N(route().id), L = f.dataset.addline;
+  if (!v || !cur) return;
+  addChild(cur.id, v, L); render();
+  const again = document.querySelector(`[data-addline="${L}"] input`); if (again) again.focus();
+}
 document.addEventListener('submit', e => {
   const f = e.target.closest('[data-addline]'); if (!f) return;
-  e.preventDefault();
-  const inp = f.querySelector('input'), v = inp.value.trim(), cur = N(route().id);
-  if (!v || !cur) return;
-  addChild(cur.id, v); render();
-  const again = document.getElementById('addline'); if (again) again.focus();
+  e.preventDefault(); addLine(f);
 });
+document.addEventListener('keydown', e => {
+  const f = e.key === 'Enter' && e.target.closest && e.target.closest('[data-addline]');
+  if (f) { e.preventDefault(); e.stopPropagation(); addLine(f); }
+}, true);
 document.addEventListener('focusout', e => {
   const t = e.target.closest && e.target.closest('[data-title]'); if (!t) return;
   const n = N(t.dataset.title); if (!n) return;
