@@ -88,6 +88,7 @@ mark{background:#FBEBC4;color:inherit;border-radius:3px;padding:0 2px}
 .sw.on{box-shadow:0 0 0 2px #fff,0 0 0 4px var(--ink)}
 .btns{display:flex;gap:10px;margin-top:2px}
 .btn{flex:1;height:46px;border-radius:12px;border:1px solid #E4E4E1;background:#fff;font-size:15px;font-weight:500}
+.sheet .btn{flex:none;width:100%}
 .btn.dark{background:var(--ink);border-color:var(--ink);color:#fff;font-weight:600}
 .btn.danger{background:var(--red);border-color:var(--red);color:#fff;font-weight:600}
 /* photos & links sheet */
@@ -107,6 +108,9 @@ mark{background:#FBEBC4;color:inherit;border-radius:3px;padding:0 2px}
 .linkrow .t{font-size:15px;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .linkrow .u{font-family:var(--mono);font-size:11px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .dashed{height:44px;border-radius:12px;border:1px dashed #C8C8C4;background:transparent;color:#3F3F46;font-size:14px;font-weight:500;display:flex;align-items:center;justify-content:center;gap:8px}
+.cloudline{border:none;background:none;padding:0;font:inherit;letter-spacing:inherit;text-transform:inherit;color:var(--muted);display:inline-flex;align-items:center;gap:6px;text-align:right}
+.cloudline .cd{width:6px;height:6px;border-radius:50%;flex:none}
+.code{font-family:var(--mono);font-size:11px;word-break:break-all;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;color:var(--ink2);user-select:all;-webkit-user-select:all}
 .toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--ink);color:#fff;font-size:13px;padding:10px 14px;border-radius:10px;z-index:30}
 </style>
 </head>
@@ -151,7 +155,7 @@ function idb(store, mode, fn) {
 }
 let S = { root: [], nodes: {} };
 let saveTimer;
-function save() { clearTimeout(saveTimer); saveTimer = setTimeout(() => idb('data', 'readwrite', s => s.put(S, 'tree')), 250); }
+function save() { clearTimeout(saveTimer); saveTimer = setTimeout(() => idb('data', 'readwrite', s => s.put(S, 'tree')), 250); cloudDirty(); }
 const urlCache = {};
 async function photoURL(id) {
   if (urlCache[id]) return urlCache[id];
@@ -267,7 +271,7 @@ function renderHome() {
         <button class="ibtn" data-act="search" aria-label="Search">${I.search}</button>
         <button class="ibtn" data-act="newfolder" aria-label="New folder">${I.plus}</button>
       </div></div>
-    <div class="meta">${fs.length} folder${fs.length === 1 ? '' : 's'}</div>
+    <div class="meta" style="display:flex;justify-content:space-between;gap:10px"><span>${fs.length} folder${fs.length === 1 ? "" : "s"}</span><button id="cloudline" class="cloudline" data-act="cloud">${cloudText()}</button></div>
     ${fs.length ? `<div class="grid">${fs.map(f => `
       <button class="folder lp" data-lp="node:${f.id}" data-open="f/${f.id}">
         <span class="tab" style="background:${f.color || COLORS[5]}"></span>
@@ -451,6 +455,7 @@ document.addEventListener('click', async e => {
   const open = e.target.closest('[data-open]'); if (open) return go(open.dataset.open);
   const act = e.target.closest('[data-act]')?.dataset.act;
   if (act === 'search') return go('search');
+  if (act === 'cloud') return openCloud();
   if (act === 'home') return go('');
   if (act === 'up') return goBack(cur);
   if (act === 'newfolder') {
@@ -501,12 +506,143 @@ document.addEventListener('focusout', e => {
 document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.closest && e.target.closest('[data-title]')) { e.preventDefault(); e.target.blur(); } });
 window.addEventListener('hashchange', () => { if (sheetEl) { sheetEl.remove(); sheetEl = null; } render(); window.scrollTo(0, 0); });
 
+/* ---------- Google Drive copy (saves by itself) ---------- */
+// C = { url, key, last (time of last good save), dirty, uploaded: [photo ids already in Drive] }
+let C = null, cloudBusy = false, cloudTimer = null, cloudErr = false;
+const saveCloudCfg = () => idb('data', 'readwrite', s => s.put(C, 'cloud'));
+function parseCode(code) {
+  try {
+    const m = String(code).trim().match(/NB1\.([A-Za-z0-9_-]+)/); if (!m) return null;
+    let b = m[1].replace(/-/g, '+').replace(/_/g, '/'); while (b.length % 4) b += '=';
+    const o = JSON.parse(decodeURIComponent(escape(atob(b))));
+    return o.u && o.k ? { url: o.u, key: o.k } : null;
+  } catch (e) { return null; }
+}
+function makeCode() { return 'NB1.' + btoa(unescape(encodeURIComponent(JSON.stringify({ u: C.url, k: C.key })))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); }
+async function callDrive(body) {
+  const r = await fetch(C.url, { method: 'POST', body: JSON.stringify(Object.assign({ key: C.key }, body)) });
+  const j = await r.json();
+  if (!j.ok) throw new Error(j.error || 'failed');
+  return j;
+}
+function when(t) {
+  const d = new Date(t), now = new Date(), hm = pad2(d.getHours()) + ':' + pad2(d.getMinutes());
+  if (d.toDateString() === now.toDateString()) return 'today ' + hm;
+  const y = new Date(now); y.setDate(now.getDate() - 1);
+  if (d.toDateString() === y.toDateString()) return 'yesterday ' + hm;
+  return d.getDate() + ' ' + d.toLocaleString('en-GB', { month: 'short' });
+}
+function cloudText() {
+  const dot = c => `<span class="cd" style="background:${c}"></span>`;
+  if (!C) return dot('#C22F2F') + 'Not saved to Drive';
+  if (cloudBusy) return dot('#D9A441') + 'Saving to Drive...';
+  if (cloudErr) return dot('#D9A441') + 'Drive: will try again';
+  if (C.dirty) return dot('#D9A441') + 'Saving soon';
+  return dot('#6DB08E') + (C.last ? 'Saved to Drive ' + when(C.last) : 'Connected to Drive');
+}
+function showCloud() { const el = document.getElementById('cloudline'); if (el) el.innerHTML = cloudText(); }
+function cloudDirty() {
+  if (!C) return;
+  if (!C.dirty) { C.dirty = true; saveCloudCfg(); }
+  showCloud(); clearTimeout(cloudTimer); cloudTimer = setTimeout(cloudSync, 20000);
+}
+function blobToB64(blob) {
+  return new Promise(res => { const r = new FileReader(); r.onload = () => res(String(r.result).split(',')[1]); r.readAsDataURL(blob); });
+}
+async function cloudSync() {
+  if (!C || cloudBusy || !navigator.onLine) return;
+  cloudBusy = true; showCloud();
+  try {
+    const done = new Set(C.uploaded || []);
+    const all = Object.values(S.nodes).flatMap(n => n.photos);
+    for (const pid of all) {
+      if (done.has(pid)) continue;
+      const blob = await idb('photos', 'readonly', s => s.get(pid));
+      if (blob) await callDrive({ op: 'photo', id: pid, data: await blobToB64(blob) });
+      done.add(pid); C.uploaded = [...done]; saveCloudCfg();
+    }
+    const n = new Date(), day = n.getFullYear() + '-' + pad2(n.getMonth() + 1) + '-' + pad2(n.getDate());
+    await callDrive({ op: 'tree', day, json: JSON.stringify(S) });
+    C.last = Date.now(); C.dirty = false; cloudErr = false; saveCloudCfg();
+  } catch (e) {
+    cloudErr = true; clearTimeout(cloudTimer); cloudTimer = setTimeout(cloudSync, 5 * 60000);
+  }
+  cloudBusy = false; showCloud();
+}
+function cloudCheck() { if (C && (C.dirty || !C.last || Date.now() - C.last > 20 * 3600000)) cloudSync(); }
+
+async function restoreFromDrive() {
+  const ok = await dialog({ title: 'Restore from Drive?', text: 'This puts your Drive copy on this phone, in place of what is here now.', ok: 'Restore' });
+  if (!ok) return;
+  toast('Getting your notebook...');
+  try {
+    const j = await callDrive({ op: 'get' });
+    if (!j.json) { toast('No copy found in Drive yet'); return; }
+    const tree = JSON.parse(j.json);
+    const ids = Object.values(tree.nodes).flatMap(n => n.photos);
+    let got = 0;
+    for (const pid of ids) {
+      const have = await idb('photos', 'readonly', s => s.count(pid));
+      if (!have) {
+        const p = await callDrive({ op: 'getphoto', id: pid });
+        if (p.data) { const bin = atob(p.data), a = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) a[i] = bin.charCodeAt(i); await idb('photos', 'readwrite', s => s.put(new Blob([a], { type: 'image/jpeg' }), pid)); }
+      }
+      got++; if (got % 5 === 0) toast('Photos ' + got + ' of ' + ids.length);
+    }
+    S = tree; await idb('data', 'readwrite', s => s.put(S, 'tree'));
+    C.uploaded = ids; C.dirty = false; C.last = Date.now(); await saveCloudCfg();
+    toast('Your notebook is back'); go(''); render();
+  } catch (e) { toast('Could not reach Drive. Try again.'); }
+}
+
+function openCloud() {
+  if (sheetEl) sheetEl.remove();
+  sheetEl = document.createElement('div'); sheetEl.className = 'sheetwrap';
+  sheetEl.innerHTML = `<div class="sheet" role="dialog" aria-label="Google Drive copy">
+    <div class="grab"></div>
+    <div class="top"><h2 style="margin:0;font-family:var(--head);font-size:19px;font-weight:600;letter-spacing:-.02em">Google Drive copy</h2>
+      <button class="ibtn" data-sx aria-label="Close" style="width:36px;height:36px;border-radius:10px">${I.close}</button></div>
+    ${C ? `
+      <p style="margin:0;font-size:14px;line-height:1.55;color:#52525B">Your notebook saves itself to your Google Drive a few seconds after every change, and at least once a day when you open the app. Everything is in the Drive folder "My Notebook backup".</p>
+      <div class="meta" style="margin:0">${cloudText()}</div>
+      <button class="btn dark" data-c="now">Save now</button>
+      <button class="btn" data-c="restore">Restore from Drive</button>
+      <div><span class="lbl">YOUR RESTORE CODE (KEEP IT PRIVATE)</span><div class="code">${esc(makeCode())}</div>
+      <div class="sub">It is also saved in your Drive, in "HOW TO RESTORE.txt".</div></div>`
+    : `<p style="margin:0;font-size:14px;line-height:1.55;color:#52525B">Paste your restore code to connect this phone to your Google Drive copy.</p>
+      <div><label class="lbl" for="cc">RESTORE CODE</label><input class="field" id="cc" placeholder="NB1..." autocomplete="off" autocapitalize="off" spellcheck="false"></div>
+      <button class="btn dark" data-c="connect">Connect</button>`}
+  </div>`;
+  document.body.appendChild(sheetEl);
+  sheetEl.addEventListener('click', async e => {
+    if (e.target === sheetEl || e.target.closest('[data-sx]')) { sheetEl.remove(); sheetEl = null; return; }
+    const c = e.target.closest('[data-c]')?.dataset.c;
+    if (c === 'now') { sheetEl.remove(); sheetEl = null; await cloudSync(); toast(cloudErr ? 'Could not reach Drive. It will try again.' : 'Saved to Google Drive'); }
+    if (c === 'restore') { sheetEl.remove(); sheetEl = null; restoreFromDrive(); }
+    if (c === 'connect') {
+      const cfg = parseCode(document.getElementById('cc').value);
+      if (!cfg) { toast('That code does not look right'); return; }
+      const old = C; C = Object.assign({ last: 0, dirty: true, uploaded: [] }, cfg);
+      try { await callDrive({ op: 'ping' }); } catch (x) { C = old; toast('Could not connect. Check the code.'); return; }
+      await saveCloudCfg(); sheetEl.remove(); sheetEl = null; render();
+      const empty = !Object.keys(S.nodes).length;
+      if (empty) restoreFromDrive(); else cloudSync();
+    }
+  });
+}
+
 /* ---------- start ---------- */
 (async () => {
   db = await openDB();
   const saved = await idb('data', 'readonly', s => s.get('tree'));
   if (saved && saved.nodes) S = saved;
   if (navigator.storage && navigator.storage.persist) navigator.storage.persist();
+  C = (await idb('data', 'readonly', s => s.get('cloud'))) || null;
+  const m = location.hash.match(/^#connect=(NB1\.[A-Za-z0-9_-]+)/);
+  if (m) { history.replaceState(null, '', location.pathname); setTimeout(() => { openCloud(); const f = document.getElementById('cc'); if (f) f.value = m[1]; }, 300); }
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') cloudCheck(); else if (C && C.dirty) cloudSync(); });
+  window.addEventListener('online', cloudCheck);
+  setTimeout(cloudCheck, 1500);
   longPress(document.body);
   render();
   if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js');
