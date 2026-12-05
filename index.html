@@ -785,7 +785,17 @@ function openCloud() {
   setTimeout(cloudCheck, 1500);
   longPress(document.body);
   render();
-  if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js');
+  if ('serviceWorker' in navigator && location.protocol === 'https:') {
+    // when a newer version of the app arrives, switch to it at once (unless she is typing)
+    const had = !!navigator.serviceWorker.controller;
+    navigator.serviceWorker.addEventListener('controllerchange', () => {
+      const a = document.activeElement, typing = a && (a.isContentEditable || a.tagName === 'INPUT');
+      if (had && !typing) location.reload();
+    });
+    navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(reg => {
+      document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') reg.update(); });
+    });
+  }
 })();
 </script>
 </body>
