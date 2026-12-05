@@ -37,7 +37,7 @@ h1[contenteditable]:empty:before{content:attr(data-ph);color:var(--faint)}
 .ibtn{width:40px;height:40px;border-radius:12px;border:1px solid #E4E4E1;background:#fff;display:flex;align-items:center;justify-content:center;color:var(--ink);flex:none;padding:0}
 .back{display:inline-flex;align-items:center;gap:2px;font-size:14px;color:var(--muted);height:40px;border:none;background:none;padding:0 8px 0 0;margin-bottom:6px}
 .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.folder{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;height:74px;display:flex;flex-direction:column;justify-content:space-between;text-align:left;width:100%;color:var(--ink)}
+.folder{background:var(--fc,var(--card));border:none;border-radius:12px;padding:0 14px;height:50px;display:flex;flex-direction:column;justify-content:center;text-align:left;width:100%;color:var(--ink)}
 .spec{position:relative;height:28px;border-radius:14px;touch-action:none;cursor:pointer}
 .knob{position:absolute;top:50%;width:26px;height:26px;border-radius:50%;transform:translate(-50%,-50%);box-shadow:0 0 0 3px #fff,0 1px 6px rgba(0,0,0,.25);pointer-events:none}
 .tab{width:20px;height:3px;border-radius:2px}
@@ -335,8 +335,7 @@ function renderHome() {
       </div></div>
     <div class="meta" style="display:flex;justify-content:space-between;gap:10px"><span>${fs.length} folder${fs.length === 1 ? "" : "s"}</span><button id="cloudline" class="cloudline" data-act="cloud">${cloudText()}</button></div>
     ${fs.length ? `<div class="grid">${fs.map(f => `
-      <button class="folder lp" data-lp="node:${f.id}" data-open="f/${f.id}">
-        <span class="tab" style="background:${folderDeep(f.color)}"></span>
+      <button class="folder lp" data-lp="node:${f.id}" data-open="f/${f.id}" style="--fc:${folderBg(f.color)}">
         <span class="frow"><span class="fname">${esc(f.title)}</span><span class="num">${pad2(f.children.length)}</span></span>
       </button>`).join('')}</div>`
     : `<div class="empty">No folders yet. Tap + to make your first one.<br>Press and hold anything to delete it.</div>`}`;
