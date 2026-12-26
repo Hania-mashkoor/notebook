@@ -346,8 +346,28 @@ async function onLongPress(key) {
 /* ---------- screens ---------- */
 const app = document.getElementById('app');
 function route() { const h = location.hash.slice(1).split('/'); return { view: h[0] || 'home', id: h[1] }; }
-function go(hash) { location.hash = hash; }
-function goBack(n) { const p = n && n.parent ? N(n.parent) : null; go(p ? (p.kind === 'folder' ? 'f/' : 'p/') + p.id : ''); }
+// Every screen remembers the screens above it (history.state.stack). Going back really goes back, never adds a new step,
+// so the phone's back swipe can't walk through pages she already left.
+let leaving = false; // a step back is on its way: ignore a second tap
+const hereStack = () => (history.state && history.state.stack) || [];
+const addr = hash => location.pathname + location.search + (hash ? '#' + hash : '');
+function stepBackTo(hash) {
+  const st = hereStack(), i = st.lastIndexOf(hash); if (i < 0) return false;
+  leaving = true; setTimeout(() => { leaving = false; }, 500);
+  history.go(i - st.length); return true;
+}
+function go(hash) {
+  const cur = location.hash.slice(1);
+  if (leaving || hash === cur || stepBackTo(hash)) return;
+  history.pushState({ stack: [...hereStack(), cur] }, '', addr(hash));
+  window.dispatchEvent(new Event('hashchange'));
+}
+function goUp(hash) { // the Back button at the top: to the parent, even when she came from Search
+  if (leaving || hash === location.hash.slice(1) || stepBackTo(hash)) return;
+  history.replaceState({ stack: hereStack() }, '', addr(hash));
+  window.dispatchEvent(new Event('hashchange'));
+}
+function goBack(n) { const p = n && n.parent ? N(n.parent) : null; goUp(p ? (p.kind === 'folder' ? 'f/' : 'p/') + p.id : ''); }
 
 function render() {
   const r = route();
@@ -550,6 +570,7 @@ async function openSheet(id, tab, pick) {
 
 /* ---------- one photo, full screen ---------- */
 async function openViewer(pid) {
+  if (document.activeElement) document.activeElement.blur();
   const blob = await idb('photos', 'readonly', s => s.get(pid)), url = await photoURL(pid);
   if (!blob) return toast('This photo is not on this phone');
   document.querySelector('.viewer')?.remove();
@@ -557,8 +578,9 @@ async function openViewer(pid) {
   v.setAttribute('role', 'dialog'); v.setAttribute('aria-label', 'Photo');
   v.innerHTML = `<div class="bar"><button type="button" data-vx>Close</button><button type="button" data-vs>Save</button></div><div class="pic"><img src="${url}" alt="Photo"></div>`;
   document.body.appendChild(v);
+  app.inert = true; // nothing behind the photo can be touched, so no keyboard
   const pic = v.querySelector('.pic'), file = new File([blob], `notebook-photo-${pid}.jpg`, { type: blob.type || 'image/jpeg' });
-  const close = () => { v.remove(); window.removeEventListener('hashchange', close); };
+  const close = () => { v.remove(); app.inert = false; window.removeEventListener('hashchange', close); };
   window.addEventListener('hashchange', close);
   v.addEventListener('click', async e => {
     e.stopPropagation();
@@ -743,7 +765,7 @@ document.addEventListener('click', async e => {
   const act = e.target.closest('[data-act]')?.dataset.act;
   if (act === 'search') return go('search');
   if (act === 'cloud') return openCloud();
-  if (act === 'home') return go('');
+  if (act === 'home') return goUp('');
   if (act === 'up') return goBack(cur);
   if (act === 'newfolder') {
     const res = await dialog({ title: 'New folder', field: { label: 'NAME', }, colors: true, ok: 'Create' });
@@ -799,7 +821,7 @@ document.addEventListener('click', async e => {
   }
 });
 // keep the text cursor where it is when tapping the tool bar
-['pointerdown', 'mousedown'].forEach(ev => document.addEventListener(ev, e => { if (e.target.closest('.tools')) e.preventDefault(); }));
+['pointerdown', 'mousedown'].forEach(ev => document.addEventListener(ev, e => { if (e.target.closest('.tools, .ic')) e.preventDefault(); })); // and touching a chip never opens the keyboard
 function addLine(f) {
   const inp = f.querySelector('input'), v = inp.value.trim(), cur = N(route().id), L = f.dataset.addline;
   if (!v || !cur) return;
@@ -849,7 +871,7 @@ document.addEventListener('focusout', e => {
   else if (!v) t.textContent = n.title;
 });
 document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.closest && e.target.closest('[data-title]')) { e.preventDefault(); e.target.blur(); } });
-window.addEventListener('hashchange', () => { spot = null; if (sheetEl) { sheetEl.remove(); sheetEl = null; } render(); window.scrollTo(0, 0); });
+window.addEventListener('hashchange', () => { leaving = false; spot = null; if (sheetEl) { sheetEl.remove(); sheetEl = null; } render(); window.scrollTo(0, 0); });
 
 /* ---------- Google Drive copy (saves by itself) ---------- */
 // C = { url, key, last (time of last good save), dirty, uploaded: [photo ids already in Drive] }
