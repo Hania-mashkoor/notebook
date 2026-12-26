@@ -244,13 +244,13 @@ function dialog({ title, text, field, colors, color: startColor, ok = 'OK', dang
     wrap.innerHTML = `<form class="dlg" role="dialog" aria-label="${esc(title)}">
       <h2>${esc(title)}</h2>${text ? `<p>${esc(text)}</p>` : ''}
       ${field ? `<div><label class="lbl" for="dlgf">${esc(field.label)}</label><input class="field" id="dlgf" type="text"${field.type === 'url' ? ' inputmode="url" autocapitalize="off"' : ''} value="${esc(field.value || '')}" placeholder="${esc(field.ph || '')}" autocomplete="off"></div>` : ''}
-      ${field && field.label2 ? `<div><label class="lbl" for="dlgf2">${esc(field.label2)}</label><input class="field" id="dlgf2" type="text" placeholder="${esc(field.ph2 || '')}" autocomplete="off"></div>` : ''}
+      ${field && field.label2 ? `<div><label class="lbl" for="dlgf2">${esc(field.label2)}</label><input class="field" id="dlgf2" type="text" value="${esc(field.value2 || '')}" placeholder="${esc(field.ph2 || '')}" autocomplete="off"></div>` : ''}
       ${colors ? `<div><span class="lbl">COLOUR</span><div class="spec" style="background:${SPECTRUM}"><span class="knob" style="left:calc(13px + ${hue / 359} * (100% - 26px));background:${color}"></span></div></div>` : ''}
       <div class="btns"><button type="button" class="btn" data-x>Cancel</button><button class="btn ${danger ? 'danger' : 'dark'}">${esc(ok)}</button></div>
     </form>`;
     document.body.appendChild(wrap);
     const f = wrap.querySelector('#dlgf'), f2 = wrap.querySelector('#dlgf2');
-    if (f) setTimeout(() => f.focus(), 50);
+    if (f) setTimeout(() => (field.focus2 ? f2 : f).focus(), 50);
     const done = v => { wrap.remove(); resolve(v); };
     wrap.addEventListener('click', e => { if (e.target === wrap || e.target.closest('[data-x]')) done(null); });
     const spec = wrap.querySelector('.spec');
@@ -321,7 +321,18 @@ async function onLongPress(key) {
     }
   } else if (kind === 'link') {
     const n = N(id), l = n.links.find(x => x.id === sub);
-    if (l && await confirmDelete(l.title || 'this link', ' ')) { n.links = n.links.filter(x => x.id !== sub); dropChip('l', sub); const back = !!sheetEl; save(); render(); if (back) openSheet(route().id, 'links'); }
+    if (!l) return;
+    const ch = await menu(linkName(l), [{ label: 'Edit name or link', v: 'edit' }, { label: 'Delete', v: 'del', danger: true }]);
+    if (ch === 'edit') {
+      const r = await dialog({ title: 'Edit link', field: { label: 'LINK', type: 'url', value: l.url, label2: 'NAME (OPTIONAL)', value2: l.title, focus2: true }, ok: 'Save' });
+      if (!r) return;
+      const url = r.value === l.url ? l.url : findURL(r.value);
+      if (!url) return toast('That does not look like a link');
+      l.url = url; l.title = r.value2;
+      const back = !!sheetEl; save(); render(); if (back) openSheet(route().id, 'links');
+      return;
+    }
+    if (ch === 'del' && await confirmDelete(l.title || 'this link', ' ')) { n.links = n.links.filter(x => x.id !== sub); dropChip('l', sub); const back = !!sheetEl; save(); render(); if (back) openSheet(route().id, 'links'); }
   }
 }
 
@@ -518,7 +529,7 @@ async function openSheet(id, tab, pick) {
         <a class="linkrow lp" data-lp="link:${o}:${l.id}" href="${esc(l.url)}" target="_blank" rel="noopener">
           <span style="flex:1;display:flex;flex-direction:column;gap:3px;min-width:0"><span class="t">${esc(l.title || l.url)}</span><span class="u">${esc(l.url)}</span></span>${I.out}</a>`).join('')}
         <button class="dashed" data-sadd="link">${I.plus}Add a link</button>
-        <div class="sub" style="text-align:center">Press and hold a link to delete it</div></div>`}
+        <div class="sub" style="text-align:center">Press and hold a link to edit or delete it</div></div>`}
   </div>`;
   document.body.appendChild(sheetEl);
   sheetEl.addEventListener('click', e => {
