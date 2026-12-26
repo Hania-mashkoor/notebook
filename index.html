@@ -48,25 +48,32 @@ h1[contenteditable]:empty:before{content:attr(data-ph);color:var(--faint)}
 .row{display:flex;align-items:center;gap:10px;padding:0 16px;height:48px;border:none;border-bottom:1px solid var(--line2);background:none;width:100%;text-align:left}
 .row:last-child{border-bottom:none}
 .row .t{flex:1;font-size:15px;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.bul{display:flex;align-items:center;gap:12px;padding:0 16px;min-height:40px;border:none;background:none;width:100%;text-align:left;font-size:15px}
+.bul{display:flex;align-items:center;gap:12px;padding:0 16px;min-height:40px;border:none;background:none;width:100%;text-align:left;font-size:16px;cursor:pointer}
 .bul .dot{width:5px;height:5px;border-radius:50%;background:var(--ink);flex:none}
-.bul .t{flex:1;padding:9px 0;line-height:1.35}
+.bul .tx{flex:1;min-width:0;padding:9px 0;line-height:1.35}
+.bul .t{border:none;background:none;padding:0;margin:0;font:inherit;color:inherit;text-align:left}
+/* small chips: a link or photo right where it was added */
+.ic{display:inline-flex;align-items:center;gap:5px;max-width:190px;height:24px;padding:0 8px;margin:0 2px;border-radius:7px;background:var(--bg);border:1px solid #DDDDD9;font-family:Inter,system-ui,sans-serif;font-size:12.5px;font-weight:500;line-height:1;letter-spacing:0;color:var(--ink);text-decoration:none;vertical-align:middle;cursor:pointer;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+.ic .l{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:1.4}
+.ic svg{flex:none}
+.ic img{width:16px;height:16px;border-radius:4px;object-fit:cover;flex:none;background:#DDD;pointer-events:none}
+.bul .ic{margin:0 0 0 6px}
 .bul .more{display:flex;flex:none;color:var(--ink)}
 .addline{display:flex;align-items:center;gap:12px;padding:0 16px;height:42px}
 .addline .dot{width:5px;height:5px;border-radius:50%;border:1.2px solid var(--faint);flex:none}
-.addline input{flex:1;border:none;outline:none;background:transparent;font-size:15px;height:100%}
+.addline input{flex:1;border:none;outline:none;background:transparent;font-size:16px;height:100%}
 .list{padding:4px 0}
 .lp{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 .empty{color:var(--muted);font-size:14px;line-height:1.5;padding:18px 0}
 .chips{display:flex;gap:6px;margin:12px 0 4px;flex-wrap:wrap}
 .chip{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 10px;border-radius:8px;background:var(--bg);border:1px solid var(--line);font-family:var(--mono);font-size:11.5px;color:var(--ink)}
-.body{font-size:15.5px;line-height:1.6;color:var(--ink2);outline:none;min-height:28px;padding:10px 0 14px;word-wrap:break-word}
+.body{font-size:16px;line-height:1.6;color:var(--ink2);outline:none;min-height:28px;padding:10px 0 14px;word-wrap:break-word}
 .body:empty:before{content:attr(data-ph);color:var(--faint)}
 .body h2{font-family:var(--head);font-size:19px;font-weight:600;letter-spacing:-.02em;color:var(--ink);margin:14px 0 4px}
 .body div{min-height:1.6em}
 .pagebg{background:#fff}
 .sub{font-family:var(--mono);font-size:11px;letter-spacing:.08em;color:var(--muted);margin:6px 0 8px}
-.tools{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 18px);display:flex;gap:2px;padding:4px;background:#E9E2D3;border:1px solid #DDD4C2;border-radius:14px;box-shadow:0 6px 20px rgba(60,48,20,.12);z-index:5}
+.tools{position:fixed;left:50%;transform:translateX(-50%);bottom:var(--tb,calc(env(safe-area-inset-bottom,0px) + 18px));display:flex;gap:2px;padding:4px;background:#E9E2D3;border:1px solid #DDD4C2;border-radius:14px;box-shadow:0 6px 20px rgba(60,48,20,.12);z-index:5}
 .tools button{width:52px;height:42px;border:none;border-radius:10px;background:transparent;color:#2A2620;display:flex;align-items:center;justify-content:center}
 .tools button:active{background:#DCD3BF}
 .body .ilist{margin:10px 0;padding:4px 0;font-size:15px;line-height:normal;color:var(--ink);-webkit-user-select:none;user-select:none}
@@ -83,6 +90,12 @@ h1[contenteditable]:empty:before{content:attr(data-ph);color:var(--faint)}
 mark{background:#FBEBC4;color:inherit;border-radius:3px;padding:0 2px}
 .textlink{border:none;background:none;font-size:15px;color:#3F3F46;height:44px;padding:0}
 /* pop-ups */
+.tools{-webkit-user-select:none;user-select:none}
+.tools .aib{font-size:15px;font-weight:600}
+.ainew{max-height:46vh;overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.ainew [contenteditable]{outline:none;font-size:16px;line-height:1.55;color:var(--ink2);min-height:1.55em;word-wrap:break-word}
+.ainew h2{font-size:18px;margin:10px 0 2px}
+.ainew .gap{font-size:13px;color:var(--muted);border-top:1px solid #DDDDD9;border-bottom:1px solid #DDDDD9;padding:6px 0;margin:10px 0}
 .scrim{position:fixed;inset:0;background:rgba(14,14,16,.32);display:flex;align-items:center;justify-content:center;padding:0 24px;z-index:20}
 .dlg{background:#fff;border-radius:20px;width:100%;max-width:380px;padding:22px 20px 18px;display:flex;flex-direction:column;gap:14px;box-shadow:0 16px 48px rgba(0,0,0,.16)}
 .dlg h2{margin:0;font-family:var(--head);font-size:19px;font-weight:600;letter-spacing:-.02em}
@@ -303,11 +316,12 @@ async function onLongPress(key) {
   } else if (kind === 'photo') {
     if (await confirmDelete('this photo', ' ')) {
       const n = N(id); n.photos = n.photos.filter(p => p !== sub);
-      idb('photos', 'readwrite', s => s.delete(sub)); save(); render(); openSheet(id, 'photos');
+      dropChip('p', sub); const back = !!sheetEl;
+      idb('photos', 'readwrite', s => s.delete(sub)); save(); render(); if (back) openSheet(route().id, 'photos');
     }
   } else if (kind === 'link') {
     const n = N(id), l = n.links.find(x => x.id === sub);
-    if (l && await confirmDelete(l.title || 'this link', ' ')) { n.links = n.links.filter(x => x.id !== sub); save(); render(); openSheet(id, 'links'); }
+    if (l && await confirmDelete(l.title || 'this link', ' ')) { n.links = n.links.filter(x => x.id !== sub); dropChip('l', sub); const back = !!sheetEl; save(); render(); if (back) openSheet(route().id, 'links'); }
   }
 }
 
@@ -376,30 +390,53 @@ function fixLists(p) {
 }
 // true when a line really has something in it (blank leftovers don't count)
 const hasInside = k => !!(k.children.length || k.photos.length || k.links.length || (k.html || '').replace(/<[^>]*>|&nbsp;/g, '').trim());
+// Chips: a link or photo right where it was added. Kept in the writing as <span data-chip="l:ID"></span> (link) or "p:ID" (photo).
+const CHIP_RE = /<span data-chip="([lp]):([\w-]+)"><\/span>/g;
+const chipMark = (kind, id) => `<span data-chip="${kind}:${id}"></span>`;
+// a page's links and photos, together with those on its list lines. o = the page that holds it.
+const holders = p => [p, ...(p.kind === 'folder' ? [] : p.children.map(N).filter(Boolean))];
+const allPhotos = p => holders(p).flatMap(n => n.photos.map(id => ({ o: n.id, id })));
+const allLinks = p => holders(p).flatMap(n => n.links.map(l => ({ o: n.id, l })));
+const linkName = l => l.title || l.url.replace(/^https?:\/\/(www\.)?/i, '').replace(/[/?#].*$/, '');
+function chipHTML(kind, id) {
+  const p = N(route().id); if (!p) return '';
+  if (kind === 'l') {
+    const x = allLinks(p).find(y => y.l.id === id); if (!x) return '';
+    return `<a class="ic" contenteditable="false" data-chip="l:${id}" data-lp="link:${x.o}:${id}" href="${esc(x.l.url)}" target="_blank" rel="noopener">${small(I.link)}<span class="l">${esc(linkName(x.l))}</span></a>`;
+  }
+  const x = allPhotos(p).find(y => y.id === id); if (!x) return '';
+  return `<span class="ic" contenteditable="false" role="button" data-chip="p:${id}" data-lp="photo:${x.o}:${id}"><img data-pid="${id}" alt=""><span class="l">Photo</span></span>`;
+}
+const showChips = html => html.replace(CHIP_RE, (m, kind, id) => chipHTML(kind, id));
+const fillThumbs = root => root.querySelectorAll('img[data-pid]').forEach(async im => { const u = await photoURL(im.dataset.pid); if (u) im.src = u; });
+// take a deleted link's or photo's chip out of the writing
+function dropChip(kind, id) { Object.values(S.nodes).forEach(n => { if (n.html) n.html = n.html.replace(chipMark(kind, id), ''); }); }
 function listHTML(p, L) {
   const kids = p.children.map(N).filter(k => k && k.list === L);
   return `<div class="ilist card" contenteditable="false" data-list="${L}">${kids.map(k => `
-      <button class="bul lp" data-lp="node:${k.id}" data-open="p/${k.id}"><span class="dot"></span><span class="t">${esc(k.title || 'Untitled')}</span>${hasInside(k) ? `<span class="more">${I.more}</span>` : ''}</button>`).join('')}
+      <div class="bul lp" data-lp="node:${k.id}" data-open="p/${k.id}"><span class="dot"></span><div class="tx"><button type="button" class="t">${esc(k.title || 'Untitled')}</button>${k.links.map(l => chipHTML('l', l.id)).join('')}${k.photos.map(x => chipHTML('p', x)).join('')}</div>${hasInside(k) ? `<span class="more">${I.more}</span>` : ''}</div>`).join('')}
       <form class="addline" data-addline="${L}" data-lp="list:${p.id}:${L}"><span class="dot"></span><input placeholder="Add a line" aria-label="Add a line" enterkeyhint="done"></form></div>`;
 }
 function renderPage(p) {
   fixLists(p);
-  const parent = p.parent ? N(p.parent) : null;
+  const parent = p.parent ? N(p.parent) : null, ph = allPhotos(p), ln = allLinks(p);
   app.innerHTML = `
     <button class="back" data-act="up">${I.back}${esc(parent ? parent.title || 'Untitled' : 'Notebook')}</button>
     <h1 class="sm" contenteditable="true" data-title="${p.id}" data-ph="Title">${esc(p.title)}</h1>
-    ${(p.photos.length || p.links.length) ? `<div class="chips">
-      ${p.photos.length ? `<button class="chip" data-sheet="photos">${small(I.photo)}${p.photos.length} photo${p.photos.length === 1 ? '' : 's'}</button>` : ''}
-      ${p.links.length ? `<button class="chip" data-sheet="links">${small(I.link)}${p.links.length} link${p.links.length === 1 ? '' : 's'}</button>` : ''}
+    ${(ph.length || ln.length) ? `<div class="chips">
+      ${ph.length ? `<button class="chip" data-sheet="photos">${small(I.photo)}${ph.length} photo${ph.length === 1 ? '' : 's'}</button>` : ''}
+      ${ln.length ? `<button class="chip" data-sheet="links">${small(I.link)}${ln.length} link${ln.length === 1 ? '' : 's'}</button>` : ''}
     </div>` : ''}
-    <div class="body" id="body" contenteditable="true" data-ph="Write here...">${(p.html || '').replace(LIST_RE, (m, L) => listHTML(p, L))}</div>
+    <div class="body" id="body" contenteditable="true" data-ph="Write here...">${showChips(p.html || '').replace(LIST_RE, (m, L) => listHTML(p, L))}</div>
     <div class="tools">
       <button data-tool="photo" aria-label="Add photo">${I.photo}</button>
       <button data-tool="link" aria-label="Add link">${I.link}</button>
       <button data-tool="heading" aria-label="Heading">${I.heading}</button>
       <button data-tool="list" aria-label="Add a list">${I.list}</button>
+      ${AI_READY ? '<button data-tool="ai" class="aib" aria-label="AI: fix spelling and write it better">AI</button>' : ''}
     </div>`;
   const body = document.getElementById('body');
+  fillThumbs(body);
   body.addEventListener('input', () => { p.html = cleanHTML(body); save(); });
   body.addEventListener('paste', e => { e.preventDefault(); document.execCommand('insertText', false, (e.clipboardData || window.clipboardData).getData('text')); });
 }
@@ -411,7 +448,8 @@ function cleanHTML(el) {
       if (c.nodeType === 3) out += esc(c.textContent);
       else if (c.nodeType === 1) {
         const t = c.tagName;
-        if (c.dataset && c.dataset.list) out += `<div data-list="${esc(c.dataset.list)}"></div>`;
+        if (c.dataset && c.dataset.chip) out += `<span data-chip="${esc(c.dataset.chip)}"></span>`;
+        else if (c.dataset && c.dataset.list) out += `<div data-list="${esc(c.dataset.list)}"></div>`;
         else if (t === 'FORM' || t === 'BUTTON' || t === 'INPUT') {}
         else if (t === 'BR') out += '<br>';
         else if (/^H[1-6]$/.test(t)) out += '<h2>' + walk(c) + '</h2>';
@@ -458,25 +496,26 @@ let sheetEl = null;
 async function openSheet(id, tab, pick) {
   const n = N(id); if (!n) return;
   if (sheetEl) sheetEl.remove();
-  if (!n.photos.length && !n.links.length) { sheetEl = null; return; }
-  if (tab === 'photos' && !n.photos.length) tab = 'links';
-  if (tab === 'links' && !n.links.length) tab = 'photos';
-  const sel = pick && n.photos.includes(pick) ? pick : n.photos[0];
+  const ph = allPhotos(n), ln = allLinks(n);
+  if (!ph.length && !ln.length) { sheetEl = null; return; }
+  if (tab === 'photos' && !ph.length) tab = 'links';
+  if (tab === 'links' && !ln.length) tab = 'photos';
+  const sel = pick && ph.some(x => x.id === pick) ? pick : ph[0]?.id;
   sheetEl = document.createElement('div');
   sheetEl.className = 'sheetwrap';
-  const urls = {}; for (const pid of n.photos) urls[pid] = await photoURL(pid);
+  const urls = {}; for (const x of ph) urls[x.id] = await photoURL(x.id);
   sheetEl.innerHTML = `<div class="sheet" role="dialog" aria-label="Photos and links">
     <div class="grab"></div>
     <div class="top"><h2 style="margin:0;font-family:var(--head);font-size:19px;font-weight:600;letter-spacing:-.02em">${esc(n.title || 'Untitled')}</h2>
       <button class="ibtn" data-sx aria-label="Close" style="width:36px;height:36px;border-radius:10px">${I.close}</button></div>
-    <div class="seg"><button data-tab="photos" class="${tab === 'photos' ? 'on' : ''}">Photos · ${n.photos.length}</button><button data-tab="links" class="${tab === 'links' ? 'on' : ''}">Links · ${n.links.length}</button></div>
+    <div class="seg"><button data-tab="photos" class="${tab === 'photos' ? 'on' : ''}">Photos · ${ph.length}</button><button data-tab="links" class="${tab === 'links' ? 'on' : ''}">Links · ${ln.length}</button></div>
     ${tab === 'photos' ? `
       ${sel ? `<img class="big" src="${urls[sel]}" alt="">` : ''}
-      <div class="thumbs">${n.photos.map(pid => `<button class="thumb lp${pid === sel ? ' on' : ''}" data-lp="photo:${id}:${pid}" data-pick="${pid}" aria-label="Photo"><img src="${urls[pid]}" alt=""></button>`).join('')}
+      <div class="thumbs">${ph.map(({ o, id: pid }) => `<button class="thumb lp${pid === sel ? ' on' : ''}" data-lp="photo:${o}:${pid}" data-pick="${pid}" aria-label="Photo"><img src="${urls[pid]}" alt=""></button>`).join('')}
         <button class="addtile" data-sadd="photo" aria-label="Add a photo">${I.plus}</button></div>
       <div class="sub" style="text-align:center">Press and hold a photo to delete it</div>`
-    : `<div style="display:flex;flex-direction:column;gap:8px">${n.links.map(l => `
-        <a class="linkrow lp" data-lp="link:${id}:${l.id}" href="${esc(l.url)}" target="_blank" rel="noopener">
+    : `<div style="display:flex;flex-direction:column;gap:8px">${ln.map(({ o, l }) => `
+        <a class="linkrow lp" data-lp="link:${o}:${l.id}" href="${esc(l.url)}" target="_blank" rel="noopener">
           <span style="flex:1;display:flex;flex-direction:column;gap:3px;min-width:0"><span class="t">${esc(l.title || l.url)}</span><span class="u">${esc(l.url)}</span></span>${I.out}</a>`).join('')}
         <button class="dashed" data-sadd="link">${I.plus}Add a link</button>
         <div class="sub" style="text-align:center">Press and hold a link to delete it</div></div>`}
@@ -492,20 +531,126 @@ async function openSheet(id, tab, pick) {
 
 /* ---------- adding things ---------- */
 const picker = document.getElementById('picker');
-let pickFor = null;
-function addPhotos(id) { pickFor = id; picker.value = ''; picker.click(); }
+let pickFor = null, pickSpot = null;
+function addPhotos(id, spot) { pickFor = id; pickSpot = spot || null; picker.value = ''; picker.click(); }
 picker.addEventListener('change', async () => {
-  const n = N(pickFor); if (!n || !picker.files.length) return;
+  const n = N(pickFor), spot = pickSpot; if (!n || !picker.files.length) return;
   toast('Adding photo' + (picker.files.length > 1 ? 's' : '') + '...');
+  const added = [];
   for (const file of picker.files) {
     try {
       const blob = await shrink(file), pid = uid();
       await idb('photos', 'readwrite', s => s.put(blob, pid));
-      n.photos.push(pid);
+      n.photos.push(pid); added.push(pid);
     } catch (e) { toast('One photo could not be added'); }
   }
-  save(); render(); openSheet(n.id, 'photos', n.photos[n.photos.length - 1]);
+  if (spot && added.length) placeChips(n, spot, added.map(pid => ['p', pid]));
+  save(); render(); if (!spot && added.length) openSheet(route().id, 'photos', added[added.length - 1]);
 });
+
+/* ---------- where she is writing ---------- */
+// Remembered all the time, because a phone forgets the cursor when the keyboard closes or a pop-up opens.
+// { range } = in the writing, { list } = in that list's "Add a line" box
+let spot = null;
+const inWriting = node => { const b = document.getElementById('body'), el = node && (node.nodeType === 1 ? node : node.parentNode); return !!(b && el && b.contains(el) && !el.closest('.ilist')); };
+document.addEventListener('selectionchange', () => {
+  if (document.activeElement && document.activeElement.closest('[data-addline]')) return;
+  const s = document.getSelection();
+  if (s.rangeCount && inWriting(s.anchorNode) && inWriting(s.focusNode)) spot = { range: s.getRangeAt(0).cloneRange() };
+});
+document.addEventListener('focusin', e => { const f = e.target.closest && e.target.closest('[data-addline]'); if (f) spot = { list: f.dataset.addline }; });
+const spotRange = () => spot && spot.range && inWriting(spot.range.startContainer) && inWriting(spot.range.endContainer) ? spot.range : null;
+// Which page gets the new link or photo, and where does its chip go? In an "Add a line" box it goes on that line
+// (what is typed there becomes a line first; an empty box means the last line). Otherwise: at the cursor, or the end.
+function addTarget(p) {
+  const box = document.activeElement && document.activeElement.closest('[data-addline]');
+  if (box) spot = { list: box.dataset.addline };
+  if (spot && spot.list) {
+    const inp = document.querySelector(`[data-addline="${spot.list}"] input`);
+    if (inp) {
+      const v = inp.value.trim();
+      if (v) { addChild(p.id, v, spot.list); inp.value = ''; return { id: p.children[p.children.length - 1], spot: { line: true }, made: true }; }
+      const kids = p.children.map(N).filter(k => k && k.list === spot.list);
+      if (kids.length) return { id: kids[kids.length - 1].id, spot: { line: true } };
+    }
+  }
+  const r = spotRange();
+  return { id: p.id, spot: { range: r ? r.cloneRange() : null } };
+}
+const isBlock = n => n.nodeType === 1 && /^(DIV|P|H[1-6]|LI)$/.test(n.tagName);
+function placeChips(n, where, chips) {
+  const body = document.getElementById('body');
+  if (where.line || !body || route().id !== n.id) return; // on a list line the chips show by themselves
+  const r = document.createRange();
+  if (where.range && inWriting(where.range.endContainer)) r.setStart(where.range.endContainer, where.range.endOffset);
+  else r.setStart(body, body.childNodes.length);
+  const inside = (r.startContainer.nodeType === 1 ? r.startContainer : r.startContainer.parentNode).closest('.ic');
+  if (inside) r.setStartAfter(inside);
+  if (r.startContainer === body) { // between two lines: go to the end of the line above
+    const c = body.childNodes[r.startOffset - 1];
+    if (c && isBlock(c) && !c.classList.contains('ilist')) r.setStart(c, c.childNodes.length);
+    else if (c && c.nodeType === 1 && c.classList.contains('ilist')) { const d = document.createElement('div'); c.after(d); r.setStart(d, 0); }
+  }
+  if (r.startContainer.nodeType === 3 && /\S$/.test(r.startContainer.data.slice(0, r.startOffset))) { // never split a word
+    let o = r.startOffset; while (/\S/.test(r.startContainer.data[o] || " ")) o++;
+    r.setStart(r.startContainer, o);
+  }
+  r.collapse(true);
+  const line = r.startContainer;
+  if (line.nodeType === 1) { // an empty line, or the end of one: drop the line break that holds it open
+    const br = line.childNodes[r.startOffset] || line.childNodes[r.startOffset - 1];
+    if (br && br.nodeName === 'BR' && line !== body && br === line.lastChild) { br.remove(); r.setStart(line, line.childNodes.length); r.collapse(true); }
+  }
+  const frag = document.createDocumentFragment();
+  const before = r.startContainer.nodeType === 3 ? r.startContainer.data.slice(0, r.startOffset) : (r.startContainer.childNodes[r.startOffset - 1] || {}).textContent || '';
+  if (before && !/\s$/.test(before)) frag.append(' ');
+  chips.forEach(([kind, id]) => { const s = document.createElement('span'); s.dataset.chip = kind + ':' + id; frag.append(s, '\u00a0'); });
+  r.insertNode(frag);
+  n.html = cleanHTML(body);
+  // the next one goes after this one
+  setTimeout(() => {
+    const [kind, id] = chips[chips.length - 1], el = document.querySelector(`#body > [data-chip="${kind}:${id}"], #body :not(.tx) > [data-chip="${kind}:${id}"]`);
+    if (el && el.nextSibling && el.nextSibling.nodeType === 3) { const q = document.createRange(); q.setStart(el.nextSibling, Math.min(1, el.nextSibling.length)); q.collapse(true); spot = { range: q }; }
+  }, 0);
+}
+// Heading button: turns the line she is on into a heading, or back
+function toggleHeading(p) {
+  const body = document.getElementById('body');
+  let r = spotRange();
+  if (!r) { // not writing anywhere yet: start a heading at the end
+    const h = document.createElement('h2'); h.innerHTML = '<br>';
+    let last = body.lastChild; while (last && last.nodeName === 'BR') { last.remove(); last = body.lastChild; }
+    if (last && last.nodeName === 'DIV' && !last.classList.contains('ilist') && !last.textContent.trim() && !last.querySelector('[data-chip]')) last.replaceWith(h); else body.append(h);
+    return finish(h, 0);
+  }
+  r = r.cloneRange();
+  // loose text (the first line of a page) becomes a proper line first
+  let sc = r.startContainer, so = r.startOffset, ec = r.endContainer, eo = r.endOffset;
+  const loose = n => n && n.parentNode === body && !isBlock(n);
+  const wrapLoose = n => { while (loose(n.previousSibling) && n.previousSibling.nodeName !== 'BR') n = n.previousSibling; const d = document.createElement('div'); n.before(d); while (loose(n)) { const next = n.nextSibling, br = n.nodeName === 'BR'; d.append(n); if (br) break; n = next; if (!n) break; } return d; };
+  if (sc === body) { const c = body.childNodes[so] || body.lastChild; if (!c) { const d = document.createElement('div'); d.innerHTML = '<br>'; body.append(d); sc = d; } else sc = c; so = 0; }
+  if (ec === body) { ec = body.childNodes[Math.max(0, eo - 1)] || sc; eo = 0; }
+  const lineOf = n => { while (n.parentNode !== body && !isBlock(n)) n = n.parentNode; return isBlock(n) ? n : wrapLoose(n); };
+  const a = lineOf(sc), b = lineOf(ec), all = [...body.querySelectorAll('div,p,h1,h2,h3,h4,h5,h6')].filter(x => !x.closest('.ilist') && ![...x.children].some(isBlock));
+  let i = all.indexOf(a), j = all.indexOf(b); if (i < 0) i = j; if (j < 0) j = i; if (i < 0) return;
+  const tag = /^H/.test(all[i].tagName) ? 'div' : 'h2';
+  let firstNew = null;
+  all.slice(Math.min(i, j), Math.max(i, j) + 1).forEach(x => { const y = document.createElement(tag); y.append(...x.childNodes); if (!y.childNodes.length) y.innerHTML = '<br>'; x.replaceWith(y); firstNew = firstNew || y; });
+  finish(sc.nodeType === 3 && body.contains(sc) ? sc : firstNew, sc.nodeType === 3 ? Math.min(so, sc.length) : 0);
+  function finish(node, off) {
+    p.html = cleanHTML(body); save();
+    body.focus({ preventScroll: true });
+    const q = document.createRange(), s = document.getSelection(); q.setStart(node, off); q.collapse(true); s.removeAllRanges(); s.addRange(q); spot = { range: q.cloneRange() };
+  }
+}
+// keep the bottom bar above the phone's keyboard, so Heading, Link and Photo can be tapped while writing
+if (window.visualViewport) {
+  const vv = window.visualViewport, place = () => {
+    const kb = vv.scale > 1.05 ? 0 : window.innerHeight - vv.height - vv.offsetTop;
+    if (kb > 80) document.documentElement.style.setProperty('--tb', Math.round(kb + 8) + 'px'); else document.documentElement.style.removeProperty('--tb');
+  };
+  vv.addEventListener('resize', place); vv.addEventListener('scroll', place);
+}
 function shrink(file) {
   return new Promise((res, rej) => {
     const img = new Image(), u = URL.createObjectURL(file);
@@ -519,11 +664,21 @@ function shrink(file) {
     img.src = u;
   });
 }
-async function addLink(id) {
+// the link itself, even when it was shared together with other words
+function findURL(v) {
+  const m = v.match(/https?:\/\/[^\s<>"]+/i);
+  const u = m ? m[0].replace(/[.,;:!]+$/, '') : /\s/.test(v) || !/\.[a-z]{2,}/i.test(v) ? '' : 'https://' + v;
+  try { return u && new URL(u).hostname.includes('.') ? u : ''; } catch (e) { return ''; }
+}
+async function addLink(id, where) {
   const r = await dialog({ title: 'Add a link', field: { label: 'LINK', type: 'url', ph: 'Paste the link here', label2: 'NAME (OPTIONAL)' }, ok: 'Add' });
   if (!r) return;
-  let url = r.value; if (!/^https?:\/\//i.test(url)) url = 'https://' + url;
-  const n = N(id); n.links.push({ id: uid(), url, title: r.value2 || '' }); save(); render(); openSheet(id, 'links');
+  const url = findURL(r.value);
+  if (!url) return toast('That does not look like a link');
+  const n = N(id), l = { id: uid(), url, title: r.value2 || '' }; if (!n) return;
+  n.links.push(l);
+  if (where) placeChips(n, where, [['l', l.id]]);
+  save(); render(); if (!where) openSheet(route().id, 'links');
 }
 function addChild(parentId, title, list) {
   const p = N(parentId); const k = newNode('page', title, parentId, list ? { list } : null); p.children.push(k.id); save();
@@ -533,6 +688,8 @@ function addChild(parentId, title, list) {
 document.addEventListener('click', async e => {
   if (sheetEl && sheetEl.contains(e.target)) return;
   const r = route(), cur = r.id ? N(r.id) : null;
+  const chip = e.target.closest('.ic[data-chip]');
+  if (chip) { if (chip.closest('.ainew')) e.preventDefault(); else if (chip.dataset.chip[0] === 'p' && cur) openSheet(cur.id, 'photos', chip.dataset.chip.slice(2)); return; } // a link chip opens by itself
   const open = e.target.closest('[data-open]'); if (open) return go(open.dataset.open);
   const act = e.target.closest('[data-act]')?.dataset.act;
   if (act === 'search') return go('search');
@@ -552,8 +709,13 @@ document.addEventListener('click', async e => {
   const sh = e.target.closest('[data-sheet]'); if (sh && cur) return openSheet(cur.id, sh.dataset.sheet);
   const tool = e.target.closest('[data-tool]')?.dataset.tool;
   if (tool && cur) {
-    if (tool === 'photo') return addPhotos(cur.id);
-    if (tool === 'link') return addLink(cur.id);
+    if (tool === 'photo' || tool === 'link') {
+      const t = addTarget(cur);
+      if (t.made) { render(); spot = { list: N(t.id).list }; }
+      return tool === 'photo' ? addPhotos(t.id, t.spot) : addLink(t.id, t.spot);
+    }
+    if (tool === 'heading') return toggleHeading(cur);
+    if (tool === 'ai') return runAI(cur);
     const body = document.getElementById('body');
     const sa = document.getSelection().anchorNode;
     const inText = sa && body.contains(sa) && !(sa.nodeType === 1 ? sa : sa.parentNode).closest('.ilist');
@@ -585,19 +747,10 @@ document.addEventListener('click', async e => {
       if (a) { a.focus(); a.scrollIntoView({ block: 'center' }); }
       return;
     }
-    if (tool === 'heading') {
-      if (!inText) {
-        body.focus(); const rg = document.createRange(); rg.selectNodeContents(body); rg.collapse(false);
-        const s = document.getSelection(); s.removeAllRanges(); s.addRange(rg);
-      }
-      let n = document.getSelection().anchorNode; while (n && n !== body && !/^H\d$/.test(n.nodeName)) n = n.parentNode;
-      document.execCommand('formatBlock', false, n && n !== body ? 'div' : 'h2');
-      cur.html = cleanHTML(body); save();
-    }
   }
 });
 // keep the text cursor where it is when tapping the tool bar
-document.addEventListener('pointerdown', e => { if (e.target.closest('.tools')) e.preventDefault(); });
+['pointerdown', 'mousedown'].forEach(ev => document.addEventListener(ev, e => { if (e.target.closest('.tools')) e.preventDefault(); }));
 function addLine(f) {
   const inp = f.querySelector('input'), v = inp.value.trim(), cur = N(route().id), L = f.dataset.addline;
   if (!v || !cur) return;
@@ -647,7 +800,7 @@ document.addEventListener('focusout', e => {
   else if (!v) t.textContent = n.title;
 });
 document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.closest && e.target.closest('[data-title]')) { e.preventDefault(); e.target.blur(); } });
-window.addEventListener('hashchange', () => { if (sheetEl) { sheetEl.remove(); sheetEl = null; } render(); window.scrollTo(0, 0); });
+window.addEventListener('hashchange', () => { spot = null; if (sheetEl) { sheetEl.remove(); sheetEl = null; } render(); window.scrollTo(0, 0); });
 
 /* ---------- Google Drive copy (saves by itself) ---------- */
 // C = { url, key, last (time of last good save), dirty, uploaded: [photo ids already in Drive] }
@@ -774,6 +927,145 @@ function openCloud() {
   });
 }
 
+
+/* ---------- AI: fixes spelling and writes it better ---------- */
+// Works on the selected words, or on all the writing of the page. Lists, titles, photos and links are never touched.
+// The writing goes to her own Drive helper, which asks Gemini (the Gemini key lives there, never in this file).
+const AI_READY = false; // turn on once the Drive helper has the AI part
+const AI_MAX = 12000, M1 = '\uE000', M2 = '\uE001';
+const LIST_SPLIT = /(<div data-list="[\w-]+"><\/div>)/;
+const isList = s => /^<div data-list="/.test(s);
+// writing as plain lines ("# " in front of a heading), and back again
+function htmlToText(html) {
+  const root = document.createElement('div'); root.innerHTML = html;
+  const out = []; let cur = null;
+  const flush = () => { if (cur !== null) { out.push(cur); cur = null; } };
+  const walk = node => node.childNodes.forEach(c => {
+    if (c.nodeType === 3) cur = (cur ?? '') + c.textContent.replace(/\u00a0/g, ' ');
+    else if (c.nodeType !== 1) return;
+    else if (c.dataset.chip) cur = (cur ?? '') + `[[${c.dataset.chip}]]`;
+    else if (c.tagName === 'BR') { cur = cur ?? ''; flush(); }
+    else if (c.tagName === 'H2') { flush(); const at = out.length; walk(c); flush(); for (let i = at; i < out.length; i++) if (out[i].trim()) out[i] = '# ' + out[i]; }
+    else if (c.tagName === 'DIV') { flush(); walk(c); flush(); }
+    else walk(c);
+  });
+  walk(root); flush();
+  return out.join('\n');
+}
+const TOKEN = /\[\[([lp]):([\w-]+)\]\]/g;
+const textToHTML = t => t.split('\n').map(l => l.startsWith('# ') ? `<h2>${esc(l.slice(2))}</h2>` : `<div>${l.trim() ? esc(l) : '<br>'}</div>`).join('').replace(TOKEN, (m, kind, id) => chipMark(kind, id));
+const hasWords = t => !!t.replace(TOKEN, '').trim();
+// AI sees chips as [[1]], [[2]]... Afterwards each comes back once; one that AI lost goes to the end.
+function hideChips(t) { const keys = []; return { keys, text: t.replace(TOKEN, m => { keys.push(m); return `[[${keys.length}]]`; }) }; }
+function bringChips(t, keys) {
+  const used = new Set();
+  let out = String(t).replace(/\[\[(\d+)\]\]/g, (m, d) => { const k = keys[d - 1]; if (!k) return ''; if (used.has(k)) return ''; used.add(k); return k; }).trim();
+  keys.forEach(k => { if (!used.has(k)) out += ' ' + k; });
+  return out;
+}
+
+// What should AI work on? Gives { segs, parts:[{ i, before, text, after }], selected } or { error }.
+function aiAll(body) { // a selection that runs over a list
+  const s = document.getSelection();
+  return s.rangeCount && !s.isCollapsed && body.contains(s.anchorNode) && body.contains(s.focusNode) ? s.getRangeAt(0).cloneRange() : null;
+}
+function aiJob(body) {
+  const sr = spotRange(), r = sr && !sr.collapsed ? sr.cloneRange() : aiAll(body);
+  if (r) { // never cut a chip in half
+    const chipAt = x => (x.nodeType === 1 ? x : x.parentNode).closest('.ic'), c1 = chipAt(r.startContainer), c2 = chipAt(r.endContainer);
+    if (c1) r.setStartBefore(c1); if (c2) r.setEndAfter(c2);
+  }
+  const whole = () => {
+    const segs = cleanHTML(body).split(LIST_SPLIT), parts = [];
+    segs.forEach((s, i) => {
+      if (isList(s)) return;
+      const t = htmlToText(s); if (!hasWords(t)) return;
+      const lead = t.match(/^\s*/)[0], tail = t.match(/\s*$/)[0];
+      parts.push({ i, before: lead, text: t.trim(), after: tail });
+    });
+    return parts.length ? { segs, parts, selected: false } : { error: 'Write something first, then tap AI' };
+  };
+  if (!r || !r.toString().trim()) return whole();
+  if (r.cloneContents().querySelector('.ilist')) {
+    // everything selected = the whole page
+    const words = el => { const c = el.cloneNode(true); c.querySelectorAll('.ilist').forEach(x => x.remove()); return c.textContent.replace(/\s/g, ''); };
+    const box = document.createElement('div'); box.appendChild(r.cloneContents());
+    return words(box) === words(body) ? whole() : { error: 'Select only writing, without a list in it' };
+  }
+  // put invisible marks on a copy of the page around the selected words
+  const path = (node, off) => { const p = [off]; while (node !== body) { p.unshift([...node.parentNode.childNodes].indexOf(node)); node = node.parentNode; } return p; };
+  const p1 = path(r.startContainer, r.startOffset), p2 = path(r.endContainer, r.endOffset);
+  const copy = body.cloneNode(true);
+  const mark = (p, ch, end) => {
+    let n = copy; p.slice(0, -1).forEach(i => { n = n.childNodes[i]; });
+    let off = p[p.length - 1];
+    // a mark between two lines belongs inside the line next to it
+    while (n.nodeType === 1 && n.childNodes.length) {
+      const c = n.childNodes[end ? off - 1 : off];
+      if (!c || c.nodeName === 'BR' || (c.dataset && (c.dataset.list || c.dataset.chip))) break;
+      n = c; off = end ? (c.nodeType === 3 ? c.length : c.childNodes.length) : 0;
+    }
+    if (n.nodeType === 3) n.insertData(off, ch); else n.insertBefore(document.createTextNode(ch), n.childNodes[off] || null);
+  };
+  mark(p2, M2, true); mark(p1, M1, false);
+  const segs = cleanHTML(copy).split(LIST_SPLIT);
+  const i = segs.findIndex(s => s.includes(M1) && s.includes(M2));
+  if (i < 0) return { error: 'Select only writing, without a list in it' };
+  const t = htmlToText(segs[i]), a = t.indexOf(M1), b = t.indexOf(M2), mid = t.slice(a + 1, b);
+  if (a > b || !hasWords(mid)) return whole();
+  return { segs, selected: true, parts: [{ i, before: t.slice(0, a) + mid.match(/^\s*/)[0], text: mid.trim(), after: mid.match(/\s*$/)[0] + t.slice(b + 1) }] };
+}
+function aiApply(job, texts) {
+  const segs = job.segs.slice();
+  job.parts.forEach((p, k) => {
+    let t = texts[k];
+    if (/(^|\n)# $/.test(p.before)) t = t.replace(/^# /, '');
+    segs[p.i] = textToHTML(p.before + t + p.after);
+  });
+  return segs.join('');
+}
+let aiOpen = false;
+async function runAI(p) {
+  if (aiOpen) return;
+  const body = document.getElementById('body');
+  const job = aiJob(body);
+  if (job.error) return toast(job.error);
+  if (!C) return toast('Connect Google Drive first (on the Notebook screen)');
+  if (!navigator.onLine) return toast('AI needs internet');
+  if (job.parts.reduce((n, x) => n + x.text.length, 0) > AI_MAX) return toast('That is too long. Select a smaller part.');
+  aiOpen = true;
+  if (document.activeElement) document.activeElement.blur();
+  const wrap = document.createElement('div'); wrap.className = 'scrim';
+  const what = job.selected ? 'the selected part' : 'this page';
+  wrap.innerHTML = `<div class="dlg" role="dialog" aria-label="AI"><h2>Writing it better...</h2><p>Working on ${what}.</p><div class="btns"><button type="button" class="btn" data-x>Cancel</button></div></div>`;
+  document.body.appendChild(wrap);
+  const close = () => { aiOpen = false; wrap.remove(); window.removeEventListener('hashchange', close); };
+  window.addEventListener('hashchange', close);
+  wrap.addEventListener('click', e => {
+    if (e.target.closest('[data-x]')) return close();
+    if (!e.target.closest('[data-use]')) return;
+    const texts = [...wrap.querySelectorAll('[data-part]')].map(el => htmlToText(cleanHTML(el)).trim());
+    if (!texts.some(Boolean)) return toast('The new version is empty');
+    const y = window.scrollY;
+    p.html = aiApply(job, texts); close(); save(); render(); window.scrollTo(0, y);
+  });
+  let res;
+  const hid = job.parts.map(x => hideChips(x.text));
+  try { res = (await callDrive({ op: 'ai', parts: hid.map(x => x.text) })).parts; }
+  catch (e) {
+    if (!wrap.isConnected) return;
+    close();
+    const m = e.message;
+    return toast(m === 'limit' ? 'Free AI limit reached. Try again later.' : m === 'nokey' || m === 'unknown' ? 'AI is not set up yet' : 'AI did not answer. Try again.');
+  }
+  if (!wrap.isConnected) return;
+  if (!Array.isArray(res) || res.length !== job.parts.length) { close(); return toast('AI did not answer. Try again.'); }
+  wrap.firstElementChild.innerHTML = `<h2>New version</h2><p>For ${what}. Tap the text to change it.</p>
+    <div class="ainew">${res.map((t, k) => `${k ? '<div class="gap">Your list stays here</div>' : ''}<div data-part="${k}" contenteditable="true" role="textbox" aria-multiline="true" aria-label="New version">${showChips(textToHTML(bringChips(t, hid[k].keys)))}</div>`).join('')}</div>
+    <div class="btns"><button type="button" class="btn" data-x>Keep mine</button><button type="button" class="btn dark" data-use>Use this</button></div>`;
+  fillThumbs(wrap);
+  wrap.querySelectorAll('[data-part]').forEach(el => el.addEventListener('paste', e => { e.preventDefault(); document.execCommand('insertText', false, (e.clipboardData || window.clipboardData).getData('text')); }));
+}
 /* ---------- start ---------- */
 (async () => {
   db = await openDB();
