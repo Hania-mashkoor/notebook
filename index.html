@@ -89,6 +89,13 @@ h1[contenteditable]:empty:before{content:attr(data-ph);color:var(--faint)}
 .res .p{font-family:var(--mono);font-size:11px;color:var(--muted)}
 mark{background:#FBEBC4;color:inherit;border-radius:3px;padding:0 2px}
 .textlink{border:none;background:none;font-size:15px;color:#3F3F46;height:44px;padding:0}
+/* one photo, full screen */
+.viewer{position:fixed;inset:0;background:#0E0E10;z-index:25;display:flex;flex-direction:column}
+.viewer .bar{flex:none;display:flex;justify-content:space-between;padding:calc(env(safe-area-inset-top,0px) + 10px) 16px 10px}
+.viewer .bar button{height:40px;padding:0 16px;border-radius:12px;border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.1);color:#fff;font-size:15px;font-weight:500}
+.viewer .pic{flex:1;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding-bottom:env(safe-area-inset-bottom,0px)}
+.viewer img{display:block;width:100%;height:100%;object-fit:contain;cursor:zoom-in}
+.viewer .in img{width:250%;height:250%;cursor:zoom-out}
 /* pop-ups */
 .tools{-webkit-user-select:none;user-select:none}
 .tools .aib{font-size:15px;font-weight:600}
@@ -521,10 +528,10 @@ async function openSheet(id, tab, pick) {
       <button class="ibtn" data-sx aria-label="Close" style="width:36px;height:36px;border-radius:10px">${I.close}</button></div>
     <div class="seg"><button data-tab="photos" class="${tab === 'photos' ? 'on' : ''}">Photos · ${ph.length}</button><button data-tab="links" class="${tab === 'links' ? 'on' : ''}">Links · ${ln.length}</button></div>
     ${tab === 'photos' ? `
-      ${sel ? `<img class="big" src="${urls[sel]}" alt="">` : ''}
+      ${sel ? `<img class="big" data-full="${sel}" src="${urls[sel]}" alt="Photo, tap to see it full screen" style="cursor:zoom-in">` : ''}
       <div class="thumbs">${ph.map(({ o, id: pid }) => `<button class="thumb lp${pid === sel ? ' on' : ''}" data-lp="photo:${o}:${pid}" data-pick="${pid}" aria-label="Photo"><img src="${urls[pid]}" alt=""></button>`).join('')}
         <button class="addtile" data-sadd="photo" aria-label="Add a photo">${I.plus}</button></div>
-      <div class="sub" style="text-align:center">Press and hold a photo to delete it</div>`
+      <div class="sub" style="text-align:center">Tap the big photo for full screen. Press and hold a small one to delete it.</div>`
     : `<div style="display:flex;flex-direction:column;gap:8px">${ln.map(({ o, l }) => `
         <a class="linkrow lp" data-lp="link:${o}:${l.id}" href="${esc(l.url)}" target="_blank" rel="noopener">
           <span style="flex:1;display:flex;flex-direction:column;gap:3px;min-width:0"><span class="t">${esc(l.title || l.url)}</span><span class="u">${esc(l.url)}</span></span>${I.out}</a>`).join('')}
@@ -534,9 +541,40 @@ async function openSheet(id, tab, pick) {
   document.body.appendChild(sheetEl);
   sheetEl.addEventListener('click', e => {
     if (e.target === sheetEl || e.target.closest('[data-sx]')) { sheetEl.remove(); sheetEl = null; return; }
+    const full = e.target.closest('[data-full]'); if (full) return openViewer(full.dataset.full);
     const t = e.target.closest('[data-tab]'); if (t) return openSheet(id, t.dataset.tab);
     const pk = e.target.closest('[data-pick]'); if (pk) return openSheet(id, 'photos', pk.dataset.pick);
     const a = e.target.closest('[data-sadd]'); if (a) return a.dataset.sadd === 'photo' ? addPhotos(id) : addLink(id);
+  });
+}
+
+/* ---------- one photo, full screen ---------- */
+async function openViewer(pid) {
+  const blob = await idb('photos', 'readonly', s => s.get(pid)), url = await photoURL(pid);
+  if (!blob) return toast('This photo is not on this phone');
+  document.querySelector('.viewer')?.remove();
+  const v = document.createElement('div'); v.className = 'viewer';
+  v.setAttribute('role', 'dialog'); v.setAttribute('aria-label', 'Photo');
+  v.innerHTML = `<div class="bar"><button type="button" data-vx>Close</button><button type="button" data-vs>Save</button></div><div class="pic"><img src="${url}" alt="Photo"></div>`;
+  document.body.appendChild(v);
+  const pic = v.querySelector('.pic'), file = new File([blob], `notebook-photo-${pid}.jpg`, { type: blob.type || 'image/jpeg' });
+  const close = () => { v.remove(); window.removeEventListener('hashchange', close); };
+  window.addEventListener('hashchange', close);
+  v.addEventListener('click', async e => {
+    e.stopPropagation();
+    if (e.target.closest('[data-vx]')) return close();
+    if (e.target.closest('[data-vs]')) {
+      // on a phone: the share window, which has "Save Image". On a laptop: a normal download.
+      if (matchMedia('(pointer: coarse)').matches && navigator.canShare && navigator.canShare({ files: [file] })) {
+        try { await navigator.share({ files: [file] }); return; } catch (x) { if (x.name === 'AbortError') return; }
+      }
+      const a = document.createElement('a'); a.href = url; a.download = file.name; document.body.appendChild(a); a.click(); a.remove();
+      return;
+    }
+    if (e.target.tagName === 'IMG') { // tap to zoom in on that spot, tap again to go back
+      const r = pic.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
+      if (pic.classList.toggle('in')) { pic.scrollLeft = x * (pic.scrollWidth - pic.clientWidth); pic.scrollTop = y * (pic.scrollHeight - pic.clientHeight); }
+    }
   });
 }
 
@@ -700,7 +738,7 @@ document.addEventListener('click', async e => {
   if (sheetEl && sheetEl.contains(e.target)) return;
   const r = route(), cur = r.id ? N(r.id) : null;
   const chip = e.target.closest('.ic[data-chip]');
-  if (chip) { if (chip.closest('.ainew')) e.preventDefault(); else if (chip.dataset.chip[0] === 'p' && cur) openSheet(cur.id, 'photos', chip.dataset.chip.slice(2)); return; } // a link chip opens by itself
+  if (chip) { if (chip.closest('.ainew')) e.preventDefault(); else if (chip.dataset.chip[0] === 'p' && cur) openViewer(chip.dataset.chip.slice(2)); return; } // a link chip opens by itself
   const open = e.target.closest('[data-open]'); if (open) return go(open.dataset.open);
   const act = e.target.closest('[data-act]')?.dataset.act;
   if (act === 'search') return go('search');
