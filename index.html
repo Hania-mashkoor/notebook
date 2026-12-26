@@ -980,7 +980,7 @@ function openCloud() {
 /* ---------- AI: fixes spelling and writes it better ---------- */
 // Works on the selected words, or on all the writing of the page. Lists, titles, photos and links are never touched.
 // The writing goes to her own Drive helper, which asks Gemini (the Gemini key lives there, never in this file).
-const AI_READY = false; // turn on once the Drive helper has the AI part
+const AI_READY = true; // false hides the AI button
 const AI_MAX = 12000, M1 = '\uE000', M2 = '\uE001';
 const LIST_SPLIT = /(<div data-list="[\w-]+"><\/div>)/;
 const isList = s => /^<div data-list="/.test(s);
